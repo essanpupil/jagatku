@@ -23,6 +23,17 @@ resource "vault_namespace" "backstage" {
   path = "backstage"
 }
 
+resource "kubernetes_secret_v1" "backstage_vault_auth" {
+  metadata {
+    name      = "${local.service_account_name}-secret"
+    namespace = kubernetes_namespace_v1.this.metadata[0].name
+    annotations = {
+      "kubernetes.io/service-account.name" = local.service_account_name
+    }
+  }
+
+  type = "kubernetes.io/service-account-token"
+}
 resource "vault_policy" "this" {
   name   = local.vault_policy_name
   policy = data.vault_policy_document.this.hcl
