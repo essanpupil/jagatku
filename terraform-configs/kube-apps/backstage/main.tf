@@ -19,6 +19,10 @@ resource "helm_release" "this" {
   ]
 }
 
+resource "vault_namespace" "backstage" {
+  path = "backstage"
+}
+
 resource "vault_policy" "this" {
   name   = local.vault_policy_name
   policy = data.vault_policy_document.this.hcl
@@ -34,8 +38,9 @@ resource "vault_kubernetes_auth_backend_role" "this" {
 }
 
 resource "vault_kv_secret_v2" "backstage_config" {
-  mount = data.terraform_remote_state.kubernetes_vault.outputs.kv_secret_path
-  name  = "backstage-config"
+  namespace = vault_namespace.backstage.path_fq
+  mount     = data.terraform_remote_state.kubernetes_vault.outputs.kv_secret_path
+  name      = "backstage-config"
 
   data_json = jsonencode({
     db_username = local.db_username
