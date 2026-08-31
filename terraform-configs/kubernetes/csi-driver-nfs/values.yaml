@@ -8,6 +8,7 @@ storageClass:
   parameters:
     server: "nfs.laptop1.local"
     share: /mnt/kube_data
+    mountPermissions: "0777"
   reclaimPolicy: Delete
   volumeBindingMode: Immediate
   mountOptions:
